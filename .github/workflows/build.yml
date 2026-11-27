@@ -23,13 +23,13 @@ jobs:
           java-version: '25'
           cache: gradle
 
-      - name: Set up Gradle
+      - name: Set up Gradle 9.8.0
         uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.8.0'
 
       - name: Build project
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon clean build
+        run: gradle --no-daemon clean build
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v7
