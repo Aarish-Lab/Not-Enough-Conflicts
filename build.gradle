@@ -18,15 +18,19 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     annotationProcessor "net.fabricmc:sponge-mixin:0.15.5+mixin.0.8.7"
 }
 
 loom {
     splitEnvironmentSourceSets()
-    mixin { defaultRefmapName = "notenoughconflicts.refmap.json" }
+
+    mixin {
+        defaultRefmapName = "notenoughconflicts.refmap.json"
+    }
+
     mods {
         notenoughconflicts {
             sourceSet sourceSets.main
@@ -36,7 +40,9 @@ loom {
 }
 
 java {
-    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
     withSourcesJar()
 }
 
@@ -47,10 +53,14 @@ tasks.withType(JavaCompile).configureEach {
 
 processResources {
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
 }
 
 jar {
     archiveFileName = 'NotEnoughConflicts-26.1.2.jar'
-    from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } }
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
 }
