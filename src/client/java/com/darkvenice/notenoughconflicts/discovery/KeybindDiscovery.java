@@ -1,6 +1,7 @@
 package com.darkvenice.notenoughconflicts.discovery;
 
 import com.darkvenice.notenoughconflicts.gui.ControlsTabState;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -136,7 +137,7 @@ public final class KeybindDiscovery {
     /** Includes optional Multi Key Bindings modifier chords when that mod is present. */
     public static String bindingLabel(KeyMapping mapping) {
         if (mapping.isUnbound()) return "Unbound";
-        String base = normalizeBinding(mapping.getKey().getName());
+        String base = normalizeBinding(KeyMappingHelper.getBoundKeyOf(mapping).getName());
         if (!FabricLoader.getInstance().isModLoaded("multi-key-bindings")) return base;
         try {
             Class<?> manager = Class.forName("us.kenny.ModifierManager");
