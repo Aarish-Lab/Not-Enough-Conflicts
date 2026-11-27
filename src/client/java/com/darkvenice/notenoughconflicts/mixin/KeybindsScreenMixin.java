@@ -44,7 +44,9 @@ public abstract class KeybindsScreenMixin {
         nec$tabIds = new ArrayList<>();
         nec$tabIds.add("*");
         nec$tabIds.addAll(KeybindDiscovery.registeredModIds());
-        if (!nec$tabIds.contains(ControlsTabState.selectedMod())) ControlsTabState.select("*");
+        if (!nec$tabIds.contains(ControlsTabState.selectedMod())) {
+            ControlsTabState.select("*");
+        }
         int maxPage = Math.max(0, (nec$tabIds.size() - 1) / NEC_TABS_PER_PAGE);
         ControlsTabState.setPage(Math.min(ControlsTabState.page(), maxPage));
 
@@ -58,7 +60,8 @@ public abstract class KeybindsScreenMixin {
         }
 
         if (!controllingLoaded) {
-            nec$searchBox = new EditBox(Minecraft.getInstance().font, width / 2 - 104, height - 84, 208, 18,
+            nec$searchBox = new EditBox(Minecraft.getInstance().font,
+                    width / 2 - 104, height - 84, 208, 18,
                     Component.literal("Search this mod's controls"));
             nec$searchBox.setMaxLength(80);
             nec$searchBox.setValue(ControlsTabState.searchQuery());
@@ -105,8 +108,12 @@ public abstract class KeybindsScreenMixin {
         }).bounds(x + NEC_TABS_PER_PAGE * slotWidth, y, 20, 20).build();
         ((ScreenAccessor) (Object) this).nec$addRenderableWidget(nec$nextPage);
         nec$updateTabLabels();
-        nec$emptyStateButton = Button.builder(Component.literal("No keybindings registered for this mod"), b -> {})
-                .bounds(Math.max(4, width / 2 - 132), height / 2, Math.min(264, width - 8), 20).build();
+
+        nec$emptyStateButton = Button.builder(
+                        Component.literal("No keybindings registered for this mod"), b -> {})
+                .bounds(Math.max(4, width / 2 - 132), height / 2,
+                        Math.min(264, width - 8), 20)
+                .build();
         nec$emptyStateButton.active = false;
         nec$emptyStateButton.visible = false;
         ((ScreenAccessor) (Object) this).nec$addRenderableWidget(nec$emptyStateButton);
@@ -137,12 +144,20 @@ public abstract class KeybindsScreenMixin {
             String id = nec$tabIds.get(index);
             String label = "*".equals(id) ? "All" : KeybindDiscovery.displayName(id);
             int maxChars = Math.max(5, (button.getWidth() - 10) / 6);
-            if (label.length() > maxChars) label = label.substring(0, Math.max(3, maxChars - 1)) + "…";
-            if (id.equals(ControlsTabState.selectedMod())) label = "• " + label;
+            if (label.length() > maxChars) {
+                label = label.substring(0, Math.max(3, maxChars - 1)) + "…";
+            }
+            if (id.equals(ControlsTabState.selectedMod())) {
+                label = "• " + label;
+            }
             button.setMessage(Component.literal(label));
         }
-        if (nec$previousPage != null) nec$previousPage.active = ControlsTabState.page() > 0;
-        if (nec$nextPage != null) nec$nextPage.active = (start + NEC_TABS_PER_PAGE) < nec$tabIds.size();
+        if (nec$previousPage != null) {
+            nec$previousPage.active = ControlsTabState.page() > 0;
+        }
+        if (nec$nextPage != null) {
+            nec$nextPage.active = (start + NEC_TABS_PER_PAGE) < nec$tabIds.size();
+        }
     }
 
     @Unique
@@ -156,7 +171,8 @@ public abstract class KeybindsScreenMixin {
             }
             nec$applyVanillaEntries();
         } catch (Throwable error) {
-            System.err.println("[Not Enough Conflicts] Could not refresh the native key list: " + error.getMessage());
+            System.err.println("[Not Enough Conflicts] Could not refresh the native key list: "
+                    + error.getMessage());
         }
     }
 
@@ -164,25 +180,31 @@ public abstract class KeybindsScreenMixin {
     private void nec$resizeVanillaList(int top, int bottom) {
         try {
             KeyBindsList list = ((KeyBindsScreenAccessor) (Object) this).nec$getKeyBindsList();
-            if (list == null) return;
-            ((AbstractSelectionListAccessor) (Object) list).nec$updateSize(width, height, top, bottom);
+            if (list == null) {
+                return;
+            }
+            list.updateSizeAndPosition(width, bottom - top, top);
         } catch (Throwable error) {
-            System.err.println("[Not Enough Conflicts] Could not resize the native key list: " + error.getMessage());
+            System.err.println("[Not Enough Conflicts] Could not resize the native key list: "
+                    + error.getMessage());
         }
     }
-
 
     @Unique
     private void nec$captureVanillaEntries() {
         try {
             KeyBindsList list = ((KeyBindsScreenAccessor) (Object) this).nec$getKeyBindsList();
-            if (list == null) return;
+            if (list == null) {
+                return;
+            }
             nec$vanillaList = list;
-            nec$vanillaEntrySnapshot = new ArrayList<>(((AbstractSelectionListAccessor) (Object) list).nec$getChildren());
+            nec$vanillaEntrySnapshot =
+                    new ArrayList<>(((AbstractSelectionListAccessor) (Object) list).nec$getChildren());
         } catch (Throwable error) {
             nec$vanillaList = null;
             nec$vanillaEntrySnapshot = null;
-            System.err.println("[Not Enough Conflicts] Could not snapshot native key rows: " + error.getMessage());
+            System.err.println("[Not Enough Conflicts] Could not snapshot native key rows: "
+                    + error.getMessage());
         }
     }
 
@@ -190,9 +212,15 @@ public abstract class KeybindsScreenMixin {
     private void nec$applyVanillaEntries() {
         try {
             KeyBindsList list = ((KeyBindsScreenAccessor) (Object) this).nec$getKeyBindsList();
-            if (list == null) return;
-            if (list != nec$vanillaList || nec$vanillaEntrySnapshot == null) nec$captureVanillaEntries();
-            if (nec$vanillaEntrySnapshot == null) return;
+            if (list == null) {
+                return;
+            }
+            if (list != nec$vanillaList || nec$vanillaEntrySnapshot == null) {
+                nec$captureVanillaEntries();
+            }
+            if (nec$vanillaEntrySnapshot == null) {
+                return;
+            }
             List<Object> children = ((AbstractSelectionListAccessor) (Object) list).nec$getChildren();
             List<?> filtered = com.darkvenice.notenoughconflicts.gui.ControllingEntryFilter
                     .filterEntries(nec$vanillaEntrySnapshot);
@@ -200,21 +228,27 @@ public abstract class KeybindsScreenMixin {
             children.addAll(filtered);
             nec$updateEmptyState();
         } catch (Throwable error) {
-            System.err.println("[Not Enough Conflicts] Could not apply native tab filter: " + error.getMessage());
+            System.err.println("[Not Enough Conflicts] Could not apply native tab filter: "
+                    + error.getMessage());
         }
     }
 
     @Unique
     private void nec$updateEmptyState() {
-        if (nec$emptyStateButton == null) return;
+        if (nec$emptyStateButton == null) {
+            return;
+        }
         try {
             KeyBindsList list = ((KeyBindsScreenAccessor) (Object) this).nec$getKeyBindsList();
-            if (list == null) return;
+            if (list == null) {
+                return;
+            }
             boolean hasRows = ((AbstractSelectionListAccessor) (Object) list).nec$getChildren().stream()
                     .anyMatch(com.darkvenice.notenoughconflicts.gui.ControllingEntryFilter::hasKeyRow);
             nec$emptyStateButton.visible = !hasRows;
             String message = ControlsTabState.searchQuery().isBlank()
-                    ? "No keybindings registered in this tab" : "No keybindings match this search";
+                    ? "No keybindings registered in this tab"
+                    : "No keybindings match this search";
             nec$emptyStateButton.setMessage(Component.literal(message));
         } catch (Throwable error) {
             nec$emptyStateButton.visible = false;
