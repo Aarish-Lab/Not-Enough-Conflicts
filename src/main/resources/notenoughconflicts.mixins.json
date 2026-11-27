@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "com.darkvenice.notenoughconflicts.mixin",
+  "refmap": "notenoughconflicts.refmap.json",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["ScreenAccessor", "KeyBindsScreenAccessor", "AbstractSelectionListAccessor", "ControllingKeybindsMixin", "KeybindsScreenMixin"],
+  "injectors": {"defaultRequire": 1}
+}

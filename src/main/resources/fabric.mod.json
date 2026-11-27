@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "notenoughconflicts",
+  "version": "${version}",
+  "name": "Not Enough Conflicts",
+  "description": "Find every keybind. Resolve every conflict.",
+  "authors": ["Dark_Venice747"],
+  "contact": {"sources": "https://github.com/Dark-Venice747/Not-Enough-Conflicts"},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.darkvenice.notenoughconflicts.client.NotEnoughConflictsClient"],
+    "modmenu": ["com.darkvenice.notenoughconflicts.client.NotEnoughConflictsModMenu"]
+  },
+  "mixins": ["notenoughconflicts.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "=26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {"modmenu": ">=18.0.2"}
+}
