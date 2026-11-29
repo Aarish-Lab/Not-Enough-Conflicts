@@ -33,12 +33,12 @@ public abstract class KeybindsScreenMixin {
     @Unique private static final int NEC_TABS_PER_PAGE = 5;
 
     @Unique
-    private int nec$nec$width()() {
+    private int nec$width() {
         return ((ScreenAccessor) (Object) this).nec$getScreenWidth();
     }
 
     @Unique
-    private int nec$nec$height()() {
+    private int nec$height() {
         return ((ScreenAccessor) (Object) this).nec$getScreenHeight();
     }
 
