@@ -11,4 +11,9 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface ScreenAccessor {
     @Invoker("addRenderableWidget")
     <T extends GuiEventListener & Renderable & NarratableEntry> T nec$addRenderableWidget(T widget);
+    @org.spongepowered.asm.mixin.gen.Accessor("width")
+    int nec$getScreenWidth();
+
+    @org.spongepowered.asm.mixin.gen.Accessor("height")
+    int nec$getScreenHeight();
 }

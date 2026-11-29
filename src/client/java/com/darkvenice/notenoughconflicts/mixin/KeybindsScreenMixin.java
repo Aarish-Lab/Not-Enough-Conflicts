@@ -12,7 +12,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,9 +22,6 @@ import java.util.List;
 
 @Mixin(targets = "net.minecraft.client.gui.screens.options.controls.KeyBindsScreen")
 public abstract class KeybindsScreenMixin {
-    @Shadow public int width;
-    @Shadow public int height;
-
     @Unique private List<Button> nec$tabButtons;
     @Unique private Button nec$previousPage;
     @Unique private Button nec$nextPage;
@@ -35,6 +31,16 @@ public abstract class KeybindsScreenMixin {
     @Unique private Object nec$vanillaList;
     @Unique private List<Object> nec$vanillaEntrySnapshot;
     @Unique private static final int NEC_TABS_PER_PAGE = 5;
+
+    @Unique
+    private int nec$nec$width()() {
+        return ((ScreenAccessor) (Object) this).nec$getScreenWidth();
+    }
+
+    @Unique
+    private int nec$nec$height()() {
+        return ((ScreenAccessor) (Object) this).nec$getScreenHeight();
+    }
 
     @Inject(method = "init", at = @At("TAIL"))
     private void nec$installNativeControlsTabs(CallbackInfo ci) {
@@ -53,15 +59,15 @@ public abstract class KeybindsScreenMixin {
         boolean controllingLoaded = FabricLoader.getInstance().isModLoaded("controlling");
         // Keep the tab strip out of the vanilla footer. Controlling uses its own larger header/footer.
         if (controllingLoaded) {
-            nec$resizeVanillaList(72, height - 56);
+            nec$resizeVanillaList(72, nec$height() - 56);
         } else {
-            nec$resizeVanillaList(32, height - 88);
+            nec$resizeVanillaList(32, nec$height() - 88);
             nec$captureVanillaEntries();
         }
 
         if (!controllingLoaded) {
             nec$searchBox = new EditBox(Minecraft.getInstance().font,
-                    width / 2 - 104, height - 84, 208, 18,
+                    nec$width() / 2 - 104, nec$height() - 84, 208, 18,
                     Component.literal("Search this mod's controls"));
             nec$searchBox.setMaxLength(80);
             nec$searchBox.setValue(ControlsTabState.searchQuery());
@@ -76,10 +82,10 @@ public abstract class KeybindsScreenMixin {
             nec$searchBox = null;
         }
 
-        int y = controllingLoaded ? 50 : height - 57;
-        int slotWidth = Math.min(92, Math.max(44, (width - 54) / NEC_TABS_PER_PAGE));
+        int y = controllingLoaded ? 50 : nec$height() - 57;
+        int slotWidth = Math.min(92, Math.max(44, (nec$width() - 54) / NEC_TABS_PER_PAGE));
         int totalWidth = slotWidth * NEC_TABS_PER_PAGE + 44;
-        int x = Math.max(4, (width - totalWidth) / 2);
+        int x = Math.max(4, (nec$width() - totalWidth) / 2);
         nec$previousPage = Button.builder(Component.literal("‹"), b -> {
             ControlsTabState.setPage(Math.max(0, ControlsTabState.page() - 1));
             nec$updateTabLabels();
@@ -111,15 +117,15 @@ public abstract class KeybindsScreenMixin {
 
         nec$emptyStateButton = Button.builder(
                         Component.literal("No keybindings registered for this mod"), b -> {})
-                .bounds(Math.max(4, width / 2 - 132), height / 2,
-                        Math.min(264, width - 8), 20)
+                .bounds(Math.max(4, nec$width() / 2 - 132), nec$height() / 2,
+                        Math.min(264, nec$width() - 8), 20)
                 .build();
         nec$emptyStateButton.active = false;
         nec$emptyStateButton.visible = false;
         ((ScreenAccessor) (Object) this).nec$addRenderableWidget(nec$emptyStateButton);
 
         if (ModConfig.get().showControlsButton) {
-            int finderX = Math.min(width - 24, width / 2 + (controllingLoaded ? 172 : 102));
+            int finderX = Math.min(nec$width() - 24, nec$width() / 2 + (controllingLoaded ? 172 : 102));
             Button finder = Button.builder(Component.literal("⌕"), b ->
                     Minecraft.getInstance().setScreen(new FinderScreen((Screen) (Object) this)))
                     .bounds(finderX, 20, 20, 20).build();
@@ -183,7 +189,7 @@ public abstract class KeybindsScreenMixin {
             if (list == null) {
                 return;
             }
-            list.updateSizeAndPosition(width, bottom - top, top);
+            list.updateSizeAndPosition(nec$width(), bottom - top, top);
         } catch (Throwable error) {
             System.err.println("[Not Enough Conflicts] Could not resize the native key list: "
                     + error.getMessage());
