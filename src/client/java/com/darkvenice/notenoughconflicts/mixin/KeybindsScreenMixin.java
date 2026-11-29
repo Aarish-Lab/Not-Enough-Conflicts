@@ -9,6 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(targets = "net.minecraft.client.gui.screens.options.controls.KeyBindsScreen")
+@Mixin(OptionsSubScreen.class)
 public abstract class KeybindsScreenMixin {
     @Unique private List<Button> nec$tabButtons;
     @Unique private Button nec$previousPage;
@@ -44,6 +46,9 @@ public abstract class KeybindsScreenMixin {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void nec$installNativeControlsTabs(CallbackInfo ci) {
+        if (!((Object) this instanceof KeyBindsScreen)) {
+            return;
+        }
         Screen self = (Screen) (Object) this;
         // Mixin instance fields are injected without running this mixin's field initializers.
         nec$tabButtons = new ArrayList<>();
