@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(OptionsSubScreen.class)
+@Mixin(value = OptionsSubScreen.class, remap = false)
 public abstract class KeybindsScreenMixin {
     @Unique private List<Button> nec$tabButtons;
     @Unique private Button nec$previousPage;
@@ -44,7 +44,7 @@ public abstract class KeybindsScreenMixin {
         return ((ScreenAccessor) (Object) this).nec$getScreenHeight();
     }
 
-    @Inject(method = "init", at = @At("TAIL"))
+    @Inject(method = "init", at = @At("TAIL"), remap = false)
     private void nec$installNativeControlsTabs(CallbackInfo ci) {
         if (!((Object) this instanceof KeyBindsScreen)) {
             return;
